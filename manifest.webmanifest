@@ -1,0 +1,13 @@
+{
+  "name": "Focusboard",
+  "short_name": "Focusboard",
+  "description": "Tu tablero personal de tareas.",
+  "lang": "es-CO",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#f7f7f4",
+  "theme_color": "#1d6e5b",
+  "icons": [
+    { "src": "./icons/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+  ]
+}

@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#111827" />
+    <meta
+      name="description"
+      content="Tablero personal de tareas para enfocar el trabajo y el estudio."
+    />
+    <link rel="manifest" href="./manifest.webmanifest" />
+    <link rel="icon" href="./icons/icon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="./icons/icon.svg" />
+    <link rel="stylesheet" href="./styles.css" />
+    <title>Focusboard · tareas claras</title>
+  </head>
+  <body>
+    <main class="app-shell">
+      <header class="topbar">
+        <a class="brand" href="#top" aria-label="Focusboard, inicio">
+          <span class="brand-mark" aria-hidden="true">✓</span>
+          <span>focusboard</span>
+        </a>
+        <div class="topbar-actions">
+          <button class="icon-button" id="theme-toggle" type="button" aria-label="Cambiar tema" title="Cambiar tema">
+            <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3v2m0 14v2m9-9h-2M5 12H3m15.36-6.36-1.42 1.42M7.05 16.95l-1.42 1.42m12.73 0-1.42-1.42M7.05 7.05 5.64 5.64M12 7a5 5 0 1 0 0 10 5 5 0 0 0 0-10Z" /></svg>
+          </button>
+          <button class="primary-button" id="open-task-form" type="button">
+            <span aria-hidden="true">+</span> Nueva tarea
+          </button>
+        </div>
+      </header>
+
+      <section class="hero" id="top">
+        <div>
+          <p class="eyebrow" id="today-label">HOY</p>
+          <h1>Haz visible lo que importa.</h1>
+          <p class="hero-copy">Un tablero tranquilo para tu operación diaria y los objetivos que necesitan foco.</p>
+        </div>
+        <aside class="focus-card" aria-label="Resumen del día">
+          <p>En foco hoy</p>
+          <strong id="focus-count">0 tareas</strong>
+          <span id="focus-summary">Crea una tarea para empezar.</span>
+        </aside>
+      </section>
+
+      <section class="dashboard" aria-label="Resumen de tareas">
+        <article class="metric-card"><span class="metric-label">Pendientes</span><strong id="metric-todo">0</strong></article>
+        <article class="metric-card"><span class="metric-label">En progreso</span><strong id="metric-progress">0</strong></article>
+        <article class="metric-card"><span class="metric-label">Por validar</span><strong id="metric-testing">0</strong></article>
+        <article class="metric-card metric-card-success"><span class="metric-label">Completadas</span><strong id="metric-done">0</strong></article>
+      </section>
+
+      <section class="board-controls" aria-label="Filtros del tablero">
+        <label class="search-field">
+          <svg aria-hidden="true" viewBox="0 0 24 24"><path d="m21 21-4.35-4.35M19 11a8 8 0 1 1-16 0 8 8 0 0 1 16 0Z" /></svg>
+          <input id="search-input" type="search" placeholder="Buscar tareas o etiquetas" autocomplete="off" />
+        </label>
+        <label class="filter-field">
+          <span class="sr-only">Filtrar por prioridad</span>
+          <select id="priority-filter">
+            <option value="all">Todas las prioridades</option>
+            <option value="high">Alta prioridad</option>
+            <option value="medium">Prioridad media</option>
+            <option value="low">Prioridad baja</option>
+          </select>
+        </label>
+        <button class="text-button" id="clear-filters" type="button">Limpiar filtros</button>
+      </section>
+
+      <section class="board" id="board" aria-label="Tablero de tareas">
+        <section class="board-column" data-status="todo" aria-labelledby="todo-title">
+          <header class="column-header">
+            <div><span class="status-dot status-dot-todo"></span><h2 id="todo-title">Pendientes</h2></div>
+            <span class="column-count" data-count-for="todo">0</span>
+          </header>
+          <div class="task-list" data-list-for="todo" role="list"></div>
+          <button class="add-task-link" type="button" data-add-for="todo">+ Añadir tarea</button>
+        </section>
+        <section class="board-column" data-status="progress" aria-labelledby="progress-title">
+          <header class="column-header">
+            <div><span class="status-dot status-dot-progress"></span><h2 id="progress-title">En progreso</h2></div>
+            <span class="column-count" data-count-for="progress">0</span>
+          </header>
+          <div class="task-list" data-list-for="progress" role="list"></div>
+          <button class="add-task-link" type="button" data-add-for="progress">+ Añadir tarea</button>
+        </section>
+        <section class="board-column" data-status="testing" aria-labelledby="testing-title">
+          <header class="column-header">
+            <div><span class="status-dot status-dot-testing"></span><h2 id="testing-title">Pruebas</h2></div>
+            <span class="column-count" data-count-for="testing">0</span>
+          </header>
+          <div class="task-list" data-list-for="testing" role="list"></div>
+          <button class="add-task-link" type="button" data-add-for="testing">+ Añadir tarea</button>
+        </section>
+        <section class="board-column" data-status="done" aria-labelledby="done-title">
+          <header class="column-header">
+            <div><span class="status-dot status-dot-done"></span><h2 id="done-title">Finalizado</h2></div>
+            <span class="column-count" data-count-for="done">0</span>
+          </header>
+          <div class="task-list" data-list-for="done" role="list"></div>
+          <button class="add-task-link" type="button" data-add-for="done">+ Añadir tarea</button>
+        </section>
+      </section>
+    </main>
+
+    <dialog class="task-dialog" id="task-dialog" aria-labelledby="dialog-title">
+      <form method="dialog" id="task-form">
+        <div class="dialog-header">
+          <div><p class="eyebrow">ORGANIZA</p><h2 id="dialog-title">Nueva tarea</h2></div>
+          <button class="icon-button" id="close-dialog" type="button" aria-label="Cerrar formulario">×</button>
+        </div>
+        <input id="task-id" type="hidden" />
+        <div class="form-grid">
+          <label class="form-field form-field-wide">Título
+            <input id="task-title" name="title" type="text" maxlength="120" placeholder="¿Qué necesitas avanzar?" required />
+          </label>
+          <label class="form-field form-field-wide">Detalle <span>(opcional)</span>
+            <textarea id="task-description" name="description" maxlength="280" rows="3" placeholder="Un resultado claro ayuda a terminarla."></textarea>
+          </label>
+          <label class="form-field">Estado
+            <select id="task-status" name="status">
+              <option value="todo">Pendiente</option>
+              <option value="progress">En progreso</option>
+              <option value="testing">Pruebas</option>
+              <option value="done">Finalizado</option>
+            </select>
+          </label>
+          <label class="form-field">Prioridad
+            <select id="task-priority" name="priority">
+              <option value="high">Alta</option>
+              <option value="medium" selected>Media</option>
+              <option value="low">Baja</option>
+            </select>
+          </label>
+          <label class="form-field">Fecha límite <span>(opcional)</span>
+            <input id="task-due-date" name="dueDate" type="date" />
+          </label>
+          <label class="form-field">Etiquetas <span>(separadas por coma)</span>
+            <input id="task-tags" name="tags" type="text" maxlength="100" placeholder="Estudio, Azure" />
+          </label>
+        </div>
+        <div class="dialog-actions">
+          <button class="danger-button" id="delete-task" type="button" hidden>Eliminar</button>
+          <span class="dialog-spacer"></span>
+          <button class="secondary-button" id="cancel-dialog" type="button">Cancelar</button>
+          <button class="primary-button" type="submit">Guardar tarea</button>
+        </div>
+      </form>
+    </dialog>
+
+    <template id="task-template">
+      <article class="task-card" role="listitem" tabindex="0">
+        <div class="task-card-top"><span class="priority-badge"></span><button class="task-menu" type="button" aria-label="Editar tarea">•••</button></div>
+        <h3></h3>
+        <p class="task-description"></p>
+        <div class="task-tags"></div>
+        <footer class="task-footer"><span class="due-date"></span><select class="status-select" aria-label="Cambiar estado"></select></footer>
+      </article>
+    </template>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+    <script src="./app.js" defer></script>
+  </body>
+</html>
