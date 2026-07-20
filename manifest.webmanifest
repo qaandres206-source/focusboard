@@ -1,7 +1,7 @@
 {
   "name": "Focusboard",
   "short_name": "Focusboard",
-  "description": "Tu tablero personal de tareas.",
+  "description": "Mi tablero personal ",
   "lang": "es-CO",
   "start_url": "./",
   "display": "standalone",
