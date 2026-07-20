@@ -99,8 +99,14 @@ h1 { max-width: 700px; margin-bottom: 12px; font-family: Fraunces, Georgia, seri
 .status-dot-todo { background: var(--yellow); }.status-dot-progress { background: var(--accent); }.status-dot-testing { background: var(--purple); }.status-dot-done { background: #4ea077; }
 .column-count { display: grid; place-items: center; min-width: 24px; height: 24px; padding: 0 6px; border-radius: 7px; background: var(--surface); color: var(--muted); font-family: "DM Mono", monospace; font-size: .72rem; }
 .task-list { display: grid; gap: 10px; min-height: 18px; }
-.task-card { position: relative; padding: 14px; background: var(--surface); border: 1px solid color-mix(in srgb, var(--line) 85%, transparent); border-radius: 12px; box-shadow: 0 3px 10px rgba(25, 38, 32, .035); transition: transform .16s ease, box-shadow .16s ease; }
+.task-card { position: relative; padding: 14px; background: var(--surface); border: 1px solid color-mix(in srgb, var(--line) 85%, transparent); border-radius: 12px; box-shadow: 0 3px 10px rgba(25, 38, 32, .035); cursor: grab; transition: transform .16s ease, box-shadow .16s ease, opacity .16s ease; }
 .task-card:hover { transform: translateY(-2px); box-shadow: var(--shadow); }
+.task-card:active { cursor: grabbing; }
+.task-card.is-dragging { opacity: .36; cursor: grabbing; }
+.board-column { transition: background .16s ease, border-color .16s ease, box-shadow .16s ease; }
+.board-column.is-drop-target { border-color: var(--accent); background: color-mix(in srgb, var(--accent-soft) 74%, var(--surface-muted)); box-shadow: inset 0 0 0 1px var(--accent); }
+.is-touch-dragging, .is-touch-dragging * { user-select: none; }
+.drag-ghost { position: fixed; z-index: 20; width: min(275px, calc(100vw - 44px)); margin: 0; pointer-events: none; opacity: .92; box-shadow: 0 22px 45px rgba(10, 25, 19, .28); transform: translate(-9999px, -9999px); }
 .task-card-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
 .priority-badge { padding: 3px 7px; border-radius: 999px; font-family: "DM Mono", monospace; font-size: .65rem; line-height: 1.25; }
 .priority-high { background: var(--red-soft); color: var(--red); }.priority-medium { background: var(--yellow-soft); color: #996608; }.priority-low { background: var(--accent-soft); color: var(--accent-dark); }

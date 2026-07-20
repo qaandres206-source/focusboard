@@ -1,6 +1,6 @@
 # Focusboard
 
-Tablero personal de tareas, diseñado para trabajo operativo y estudio. Es una PWA estática: funciona en móvil y escritorio, puede instalarse y conserva los datos en el navegador aun sin conexión.
+Tablero personal de tareas, diseñado para trabajo operativo y estudio. Es una PWA estática: funciona en móvil y escritorio, puede instalarse y conserva los datos en el navegador aun sin conexión. Las tareas se mueven entre columnas arrastrándolas; en móvil, con un gesto de arrastre.
 
 ## Ejecutar localmente
 

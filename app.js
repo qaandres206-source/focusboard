@@ -50,6 +50,7 @@ const seedTasks = [
 let tasks = loadTasks();
 let activeStatus = "todo";
 let toastTimer;
+let touchDrag = null;
 
 const dialog = document.querySelector("#task-dialog");
 const form = document.querySelector("#task-form");
@@ -113,6 +114,7 @@ function renderTask(task) {
   const menu = fragment.querySelector(".task-menu");
 
   card.dataset.taskId = task.id;
+  card.draggable = false;
   card.setAttribute("aria-label", `Tarea: ${task.title}`);
   badge.classList.add(`priority-${task.priority}`);
   badge.textContent = PRIORITIES[task.priority];
@@ -141,6 +143,7 @@ function renderTask(task) {
   card.addEventListener("keydown", (event) => {
     if (event.key === "Enter") openForm(task);
   });
+  attachDragEvents(card, task.id);
   return fragment;
 }
 
@@ -188,10 +191,94 @@ function closeForm() {
 }
 
 function updateStatus(id, status) {
+  const currentTask = tasks.find((task) => task.id === id);
+  if (!currentTask || currentTask.status === status) return;
   tasks = tasks.map((task) => task.id === id ? { ...task, status } : task);
   saveTasks();
   render();
   showToast(`Movida a ${STATUSES[status].toLocaleLowerCase("es")}.`);
+}
+
+function attachDragEvents(card, id) {
+  card.addEventListener("pointerdown", (event) => beginTouchDrag(event, card, id));
+  card.addEventListener("mousedown", (event) => beginTouchDrag(event, card, id));
+}
+
+function isInteractiveTarget(target) {
+  return target instanceof Element && Boolean(target.closest("button, select, input, textarea, a"));
+}
+
+function clearDropTargets() {
+  document.querySelectorAll(".board-column.is-drop-target").forEach((column) => column.classList.remove("is-drop-target"));
+}
+
+function beginTouchDrag(event, card, id) {
+  if (touchDrag) return;
+  if (isInteractiveTarget(event.target) || (event.pointerType === "mouse" && event.button !== 0)) return;
+  touchDrag = {
+    id,
+    card,
+    pointerId: event.pointerId ?? "mouse",
+    startX: event.clientX,
+    startY: event.clientY,
+    isDragging: false,
+    ghost: null,
+    target: null,
+  };
+  if (event.pointerId !== undefined) card.setPointerCapture(event.pointerId);
+}
+
+function moveTouchDrag(event) {
+  if (!touchDrag || (event.pointerId ?? "mouse") !== touchDrag.pointerId) return;
+  const movedFarEnough = Math.hypot(event.clientX - touchDrag.startX, event.clientY - touchDrag.startY) > 9;
+  if (!touchDrag.isDragging && !movedFarEnough) return;
+  if (!touchDrag.isDragging) startTouchDrag();
+  event.preventDefault();
+  positionDragGhost(event.clientX, event.clientY);
+  updateTouchDropTarget(event.clientX, event.clientY);
+  autoScrollBoard(event.clientX);
+}
+
+function startTouchDrag() {
+  touchDrag.isDragging = true;
+  touchDrag.card.classList.add("is-dragging");
+  touchDrag.ghost = touchDrag.card.cloneNode(true);
+  touchDrag.ghost.className = "drag-ghost";
+  touchDrag.ghost.removeAttribute("id");
+  document.body.append(touchDrag.ghost);
+  document.body.classList.add("is-touch-dragging");
+}
+
+function positionDragGhost(x, y) {
+  if (!touchDrag?.ghost) return;
+  touchDrag.ghost.style.transform = `translate(${x + 12}px, ${y + 12}px)`;
+}
+
+function updateTouchDropTarget(x, y) {
+  const target = document.elementFromPoint(x, y)?.closest(".board-column");
+  if (target === touchDrag.target) return;
+  clearDropTargets();
+  touchDrag.target = target || null;
+  touchDrag.target?.classList.add("is-drop-target");
+}
+
+function autoScrollBoard(x) {
+  const board = document.querySelector("#board");
+  const bounds = board.getBoundingClientRect();
+  const edge = 42;
+  if (x < bounds.left + edge) board.scrollLeft -= 11;
+  if (x > bounds.right - edge) board.scrollLeft += 11;
+}
+
+function endTouchDrag(event) {
+  if (!touchDrag || (event.pointerId ?? "mouse") !== touchDrag.pointerId) return;
+  const drag = touchDrag;
+  if (drag.isDragging && drag.target) updateStatus(drag.id, drag.target.dataset.status);
+  drag.ghost?.remove();
+  drag.card.classList.remove("is-dragging");
+  document.body.classList.remove("is-touch-dragging");
+  clearDropTargets();
+  touchDrag = null;
 }
 
 function deleteTask() {
@@ -260,6 +347,11 @@ document.querySelector("#clear-filters").addEventListener("click", () => {
   priorityFilter.value = "all";
   render();
 });
+document.addEventListener("pointermove", moveTouchDrag, { passive: false });
+document.addEventListener("pointerup", endTouchDrag);
+document.addEventListener("pointercancel", endTouchDrag);
+document.addEventListener("mousemove", moveTouchDrag, { passive: false });
+document.addEventListener("mouseup", endTouchDrag);
 
 initializeTheme();
 setTodayLabel();
